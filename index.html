@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Web Ultah Aldi</title>
+
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        />
+        <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+        <style>
+            /* --- DASAR & VARIABEL --- */
+            :root {
+                --primary: #8d6e63;
+                --secondary: #bcaaa4;
+                --bg: #fdfcfb;
+                --text: #5d4037;
+                --shadow: rgba(141, 110, 99, 0.15);
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                scroll-behavior: smooth;
+            }
+
+            body {
+                font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+                color: var(--text);
+                padding-bottom: 120px;
+                overflow-x: hidden;
+            }
+
+            /* --- ANIMASI REVEAL --- */
+            .reveal {
+                opacity: 0;
+                transform: translateY(30px);
+                transition: all 0.8s ease-out;
+            }
+            .reveal.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            /* --- FLOATING CONTROLS --- */
+            .music-control {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                width: 45px;
+                height: 45px;
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(5px);
+                border-radius: 50%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                cursor: pointer;
+                z-index: 2000;
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+                color: var(--primary);
+            }
+
+            .surprise-btn {
+                position: fixed;
+                bottom: 110px;
+                right: 20px;
+                width: 55px;
+                height: 55px;
+                background: var(--primary);
+                color: white;
+                border-radius: 50%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-size: 1.2rem;
+                box-shadow: 0 5px 15px var(--shadow);
+                border: 2px solid white;
+                cursor: pointer;
+                z-index: 999;
+                animation: pulse 2s infinite;
+            }
+
+            @keyframes pulse {
+                0% {
+                    box-shadow: 0 0 0 0 rgba(141, 110, 99, 0.7);
+                }
+                70% {
+                    box-shadow: 0 0 0 15px rgba(141, 110, 99, 0);
+                }
+                100% {
+                    box-shadow: 0 0 0 0 rgba(141, 110, 99, 0);
+                }
+            }
+
+            /* --- NAVBAR (Responsif) --- */
+            .navbar {
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 90%;
+                max-width: 450px;
+                background: rgba(255, 255, 255, 0.85);
+                backdrop-filter: blur(15px);
+                display: flex;
+                justify-content: space-around;
+                align-items: center;
+                padding: 12px 5px;
+                border-radius: 30px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                z-index: 1000;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+            }
+            .nav-item {
+                text-decoration: none;
+                color: var(--primary);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                font-size: 0.75rem;
+                transition: 0.3s;
+                flex: 1;
+            }
+            .nav-item i {
+                font-size: 1.2rem;
+                margin-bottom: 4px;
+            }
+            .nav-item.active {
+                color: #5d4037;
+                font-weight: bold;
+            }
+
+            /* --- CONTAINER UTAMA --- */
+            .container {
+                max-width: 600px; /* Ukuran ideal untuk Tablet & Desktop agar tidak terlalu lebar */
+                margin: 0 auto;
+                padding: 20px;
+            }
+
+            /* --- HERO --- */
+            .hero {
+                text-align: center;
+                padding: 50px 20px;
+                background: white;
+                border-radius: 30px;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+                margin-top: 20px;
+            }
+            .foto-profil {
+                width: 150px;
+                height: 150px;
+                border-radius: 50%;
+                border: 8px solid #f8f1ed;
+                margin-bottom: 20px;
+                object-fit: cover;
+                transition: transform 0.5s;
+            }
+            .foto-profil:hover {
+                transform: scale(1.05) rotate(5deg);
+            }
+            h1 {
+                font-family: "Georgia", serif;
+                font-style: italic;
+                color: var(--primary);
+                font-size: 2.2rem;
+                margin: 10px 0;
+            }
+
+            /* COUNTDOWN */
+            .countdown-container {
+                display: flex;
+                justify-content: center;
+                gap: 10px;
+                margin-top: 25px;
+            }
+            .countdown-box {
+                background: #f8f1ed;
+                padding: 12px;
+                border-radius: 15px;
+                min-width: 70px;
+                text-align: center;
+            }
+            .countdown-number {
+                display: block;
+                font-size: 1.5rem;
+                font-weight: bold;
+                color: var(--primary);
+            }
+            .countdown-label {
+                font-size: 0.65rem;
+                text-transform: uppercase;
+                color: var(--secondary);
+                letter-spacing: 1px;
+            }
+
+            /* CARD STYLE */
+            .card {
+                background: white;
+                padding: 30px 25px;
+                border-radius: 25px;
+                margin-top: 25px;
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.03);
+                border: 1px solid rgba(0, 0, 0, 0.02);
+            }
+
+            /* GALLERY */
+            .gallery-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+                margin-top: 20px;
+            }
+            .gallery-item {
+                aspect-ratio: 1/1;
+                border-radius: 20px;
+                overflow: hidden;
+                cursor: pointer;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            }
+            .gallery-item img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: 0.5s;
+            }
+            .gallery-item:hover img {
+                transform: scale(1.15);
+            }
+
+            /* BUTTONS */
+            .btn-primary {
+                background: var(--secondary);
+                color: white;
+                border: none;
+                padding: 15px;
+                width: 100%;
+                border-radius: 12px;
+                font-weight: bold;
+                cursor: pointer;
+                transition: 0.3s;
+                font-size: 1rem;
+                display: block;
+                text-align: center;
+                text-decoration: none;
+            }
+            .btn-primary:hover {
+                background: var(--primary);
+                transform: translateY(-2px);
+            }
+
+            .maps-btn {
+                background: var(--primary);
+                margin-top: 15px;
+            }
+
+            /* GIFT SECTION */
+            .gift-card {
+                text-align: center;
+                background: #fdfaf9;
+                border: 2px dashed var(--secondary);
+                padding: 20px;
+                margin-top: 20px;
+                border-radius: 20px;
+            }
+
+            /* FORM INPUTS */
+            input,
+            textarea,
+            select {
+                width: 100%;
+                padding: 14px;
+                margin: 10px 0;
+                border: 1px solid #eee;
+                border-radius: 12px;
+                background: #fafafa;
+                font-family: inherit;
+            }
+
+            /* RESPONSIVE ADJUSTMENTS */
+            @media (min-width: 768px) {
+                .gallery-grid {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+                h1 {
+                    font-size: 3rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <audio id="bgMusic" loop>
+            <source
+                src="https://www.bensound.com/bensound-music/bensound-memories.mp3"
+                type="audio/mp3"
+            />
+        </audio>
+
+        <div class="music-control" id="musicToggle" title="Play/Pause Music">
+            <i class="fa-solid fa-music" id="musicIcon"></i>
+        </div>
+
+        <div class="surprise-btn" id="surpriseBtn" title="Klik Kejutan!">
+            <i class="fa-solid fa-gift"></i>
+        </div>
+
+        <nav class="navbar">
+            <a href="#home" class="nav-item active" id="nav-home">
+                <i class="fa-solid fa-house-chimney"></i>
+                <span>Home</span>
+            </a>
+            <a href="#event" class="nav-item" id="nav-event">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Event</span>
+            </a>
+            <a href="#gallery" class="nav-item" id="nav-gallery">
+                <i class="fa-solid fa-images"></i>
+                <span>Gallery</span>
+            </a>
+            <a href="#wishes" class="nav-item" id="nav-wishes">
+                <i class="fa-solid fa-heart"></i>
+                <span>Wishes</span>
+            </a>
+        </nav>
+
+        <div class="container">
+            <section id="home" class="hero reveal">
+                <img src="/img/Al.jpg" alt="Aldi" class="foto-profil" />
+                <p
+                    style="
+                        letter-spacing: 3px;
+                        text-transform: uppercase;
+                        font-size: 0.8rem;
+                        color: var(--secondary);
+                        font-weight: bold;
+                    "
+                >
+                    The Birthday Celebration of
+                </p>
+                <h1>Rifaldi Arya Guna</h1>
+                <p style="font-style: italic">
+                    "Mari rayakan hari bertambahnya usia saya yang ke 17 bersama
+                    saya!"
+                </p>
+
+                <div class="countdown-container" id="countdown">
+                    <div class="countdown-box">
+                        <span class="countdown-number" id="days">00</span>
+                        <span class="countdown-label">Hari</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span class="countdown-number" id="hours">00</span>
+                        <span class="countdown-label">Jam</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span class="countdown-number" id="minutes">00</span>
+                        <span class="countdown-label">Menit</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span class="countdown-number" id="seconds">00</span>
+                        <span class="countdown-label">Detik</span>
+                    </div>
+                </div>
+
+                <a
+                    href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Ulang+Tahun+Rifaldi+Arya+Guna&dates=20260321T190000Z/20260321T220000Z&details=Perayaan+Ulang+Tahun+Aldi&location=Manhattan+Times+Square,+Medan"
+                    target="_blank"
+                    class="btn-primary"
+                    style="
+                        margin-top: 25px;
+                        background: none;
+                        border: 1px solid var(--secondary);
+                        color: var(--secondary);
+                        width: auto;
+                        display: inline-block;
+                        padding: 10px 20px;
+                    "
+                >
+                    <i class="fa-regular fa-calendar-plus"></i> Simpan Tanggal
+                </a>
+            </section>
+
+            <section id="event" class="card reveal">
+                <h3
+                    style="
+                        text-align: center;
+                        margin-bottom: 20px;
+                        font-family: Georgia;
+                        font-style: italic;
+                    "
+                >
+                    Waktu & Lokasi
+                </h3>
+                <div style="margin-bottom: 20px; line-height: 1.6">
+                    <p>
+                        <i
+                            class="fa-solid fa-location-dot"
+                            style="color: var(--primary); margin-right: 8px"
+                        ></i>
+                        <strong>Manhattan Times Square, Medan</strong>
+                    </p>
+                    <p>
+                        <i
+                            class="fa-regular fa-clock"
+                            style="color: var(--primary); margin-right: 8px"
+                        ></i>
+                        Sabtu, 21 Maret 2026 | 19:00 WIB
+                    </p>
+                </div>
+
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3981.983416049283!2d98.6239834758839!3d3.5909233502801265!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30312e5002c783ab%3A0xf2a9d83981179038!2sManhattan%20Times%20Square!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid"
+                    width="100%"
+                    height="220"
+                    style="border: 0; border-radius: 15px"
+                    allowfullscreen=""
+                    loading="lazy"
+                >
+                </iframe>
+
+                <a
+                    href="https://maps.google.com/?cid=17485744769733201976&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQ"
+                    target="_blank"
+                    class="btn-primary maps-btn"
+                >
+                    <i class="fa-solid fa-map-location-dot"></i> Buka di Google
+                    Maps
+                </a>
+            </section>
+
+            <section id="gallery" class="reveal">
+                <h3
+                    style="
+                        margin: 40px 0 20px;
+                        text-align: center;
+                        font-family: Georgia;
+                        font-style: italic;
+                    "
+                >
+                    Gallery Moments
+                </h3>
+                <div class="gallery-grid">
+                    <div class="gallery-item">
+                        <img
+                            src="img/FotoKecil1.jpg"
+                            alt="Galeri1"
+                            onclick="window.open(this.src)"
+                        />
+                    </div>
+                    <div class="gallery-item">
+                        <img
+                            src="https://picsum.photos/400/400?random=2"
+                            alt="Galeri 2"
+                            onclick="window.open(this.src)"
+                        />
+                    </div>
+                    <div class="gallery-item">
+                        <img
+                            src="https://picsum.photos/400/400?random=3"
+                            alt="Galeri 3"
+                            onclick="window.open(this.src)"
+                        />
+                    </div>
+                    <div class="gallery-item">
+                        <img
+                            src="https://picsum.photos/400/400?random=4"
+                            alt="Galeri 4"
+                            onclick="window.open(this.src)"
+                        />
+                    </div>
+                    <div class="gallery-item">
+                        <img
+                            src="https://picsum.photos/400/400?random=5"
+                            alt="Galeri 5"
+                            onclick="window.open(this.src)"
+                        />
+                    </div>
+                    <div class="gallery-item">
+                        <img
+                            src="https://picsum.photos/400/400?random=6"
+                            alt="Galeri 6"
+                            onclick="window.open(this.src)"
+                        />
+                    </div>
+                </div>
+            </section>
+
+            <section class="card reveal">
+                <h3
+                    style="
+                        text-align: center;
+                        margin-bottom: 15px;
+                        font-family: Georgia;
+                        font-style: italic;
+                    "
+                >
+                    Birthday Gift
+                </h3>
+                <p
+                    style="
+                        text-align: center;
+                        font-size: 0.9rem;
+                        margin-bottom: 15px;
+                    "
+                >
+                    Kehadiran Anda adalah kado terindah, namun jika ingin
+                    memberikan tanda kasih, silakan melalui:
+                </p>
+                <div class="gift-card">
+                    <i
+                        class="fa-solid fa-credit-card"
+                        style="
+                            font-size: 1.5rem;
+                            color: var(--primary);
+                            margin-bottom: 10px;
+                        "
+                    ></i>
+                    <p><strong>Bank BCA</strong></p>
+                    <p id="rekening">1234567890</p>
+                    <p>A/N jangan dikirim saya gada bank BCA</p>
+                    <button
+                        onclick="salinRekening()"
+                        style="
+                            background: var(--secondary);
+                            color: white;
+                            border: none;
+                            padding: 5px 15px;
+                            border-radius: 5px;
+                            margin-top: 10px;
+                            cursor: pointer;
+                            font-size: 0.8rem;
+                        "
+                    >
+                        <i class="fa-regular fa-copy"></i> Salin No. Rekening
+                    </button>
+                </div>
+            </section>
+
+            <section id="wishes" class="card reveal">
+                <h3
+                    style="
+                        margin-bottom: 15px;
+                        font-family: Georgia;
+                        font-style: italic;
+                    "
+                >
+                    Konfirmasi & Ucapan
+                </h3>
+                <form id="ucapanForm">
+                    <input
+                        type="text"
+                        id="nama"
+                        placeholder="Nama Anda"
+                        required
+                    />
+                    <select id="rsvp" required>
+                        <option value="" disabled selected>
+                            Apakah Anda akan hadir?
+                        </option>
+                        <option value="Hadir">Ya, Saya Hadir</option>
+                        <option value="Tidak Hadir">
+                            Maaf, Saya Tidak Bisa
+                        </option>
+                        <option value="Ragu-ragu">Masih Ragu</option>
+                    </select>
+                    <textarea
+                        id="ucapan"
+                        placeholder="Tulis doa & harapan..."
+                        rows="3"
+                        required
+                    ></textarea>
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-brands fa-whatsapp"></i> Kirim ke WhatsApp
+                    </button>
+                </form>
+
+                <div
+                    id="daftarUcapan"
+                    style="
+                        margin-top: 25px;
+                        max-height: 300px;
+                        overflow-y: auto;
+                        padding-right: 5px;
+                    "
+                ></div>
+            </section>
+        </div>
+
+        <script>
+            // 1. Musik Latar dengan Handling Autoplay
+            const music = document.getElementById("bgMusic");
+            const musicToggle = document.getElementById("musicToggle");
+            const musicIcon = document.getElementById("musicIcon");
+
+            musicToggle.addEventListener("click", () => {
+                if (music.paused) {
+                    music
+                        .play()
+                        .catch(() =>
+                            alert(
+                                "Mohon izinkan pemutaran musik di browser Anda."
+                            )
+                        );
+                    musicIcon.classList.replace("fa-music", "fa-pause");
+                } else {
+                    music.pause();
+                    musicIcon.classList.replace("fa-pause", "fa-music");
+                }
+            });
+
+            // 2. Surprise Konfeti
+            document
+                .getElementById("surpriseBtn")
+                .addEventListener("click", () => {
+                    confetti({
+                        particleCount: 150,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ["#8d6e63", "#bcaaa4", "#ffffff", "#d4af37"]
+                    });
+                });
+
+            // 3. Countdown
+            function updateCountdown() {
+                const target = new Date("March 21, 2026 19:00:00").getTime();
+                const now = new Date().getTime();
+                const diff = target - now;
+
+                if (diff < 0) {
+                    document.getElementById("countdown").innerHTML =
+                        "<h3>Acara Sedang Berlangsung!</h3>";
+                    return;
+                }
+
+                const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const h = Math.floor(
+                    (diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+                );
+                const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById("days").innerText = d
+                    .toString()
+                    .padStart(2, "0");
+                document.getElementById("hours").innerText = h
+                    .toString()
+                    .padStart(2, "0");
+                document.getElementById("minutes").innerText = m
+                    .toString()
+                    .padStart(2, "0");
+                document.getElementById("seconds").innerText = s
+                    .toString()
+                    .padStart(2, "0");
+            }
+            setInterval(updateCountdown, 1000);
+            updateCountdown();
+
+            // 4. Reveal Animation & Scrollspy
+            const sections = document.querySelectorAll("section");
+            const navItems = document.querySelectorAll(".nav-item");
+
+            window.addEventListener("scroll", () => {
+                let current = "";
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 200) {
+                        current = section.getAttribute("id");
+                    }
+                    if (
+                        section.getBoundingClientRect().top <
+                        window.innerHeight - 50
+                    ) {
+                        section.classList.add("active");
+                    }
+                });
+
+                navItems.forEach(item => {
+                    item.classList.remove("active");
+                    if (item.getAttribute("href").includes(current)) {
+                        item.classList.add("active");
+                    }
+                });
+            });
+
+            // 5. Salin Rekening
+            function salinRekening() {
+                const rek = document.getElementById("rekening").innerText;
+                navigator.clipboard.writeText(rek);
+                alert("Nomor rekening berhasil disalin!");
+            }
+
+            // 6. WhatsApp RSVP Logic
+            document
+                .getElementById("ucapanForm")
+                .addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    const nama = document.getElementById("nama").value;
+                    const rsvp = document.getElementById("rsvp").value;
+                    const ucapan = document.getElementById("ucapan").value;
+
+                    // Tampilkan ucapan di bawah form
+                    const ucapanDiv = document.getElementById("daftarUcapan");
+                    const newWish = `
+                    <div style="background:#fdfcfb; padding:15px; border-radius:15px; margin-bottom:12px; border-left:5px solid var(--secondary); font-size:0.9rem; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+                        <strong>${nama}</strong> <span style="font-size:0.7rem; color:#888;">— ${rsvp}</span><br>
+                        <p style="margin-top:5px; color:#666;">${ucapan}</p>
+                    </div>`;
+                    ucapanDiv.insertAdjacentHTML("afterbegin", newWish);
+
+                    // Kirim WA
+                    const pesan = `Halo Aldi! 👋%0ASaya *${nama}*%0AStatus Kehadiran: *${rsvp}*%0A%0A"${ucapan}"`;
+                    const urlWA = `https://wa.me/6285142217600?text=${pesan}`;
+
+                    window.open(urlWA, "_blank");
+                    this.reset();
+                });
+
+            // Trigger awal
+            window.dispatchEvent(new Event("scroll"));
+        </script>
+    </body>
+</html>
